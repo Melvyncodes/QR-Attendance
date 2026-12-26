@@ -64,7 +64,8 @@ export default function LoginScreen() {
   }, []);
 
   const handleLogin = async () => {
-    if (!identifier || !password) {
+    if (loading) return;
+    if (!identifier.trim() || !password) {
       setError("Please fill in all fields");
       return;
     }
@@ -72,7 +73,7 @@ export default function LoginScreen() {
     setError("");
 
     try {
-      let emailToUse = identifier;
+      let emailToUse = identifier.trim();
 
       if (loginMethod === "matric") {
         const lookupRef = doc(
@@ -212,7 +213,10 @@ export default function LoginScreen() {
           loginMethod === "matric" ? "e.g. BU22CSC1234" : "student@gmail.com"
         }
         placeholderTextColor="#A0AEC0"
-        value={identifier}
+        accessibilityLabel={loginMethod === "matric" ? "Matric number" : "Email address"}
+              autoCorrect={false}
+              editable={!loading}
+              value={identifier}
         onChangeText={(text) =>
           setIdentifier(loginMethod === "matric" ? text.toUpperCase() : text)
         }
@@ -228,8 +232,13 @@ export default function LoginScreen() {
         placeholderTextColor="#A0AEC0"
         value={password}
         onChangeText={setPassword}
-        secureTextEntry
-      />
+        accessibilityLabel="Password"
+              autoComplete="current-password"
+              editable={!loading}
+              returnKeyType="go"
+              onSubmitEditing={handleLogin}
+              secureTextEntry
+            />
 
       {/* Sign In button */}
       <TouchableOpacity
@@ -238,7 +247,9 @@ export default function LoginScreen() {
           isLarge && styles.signInBtnLarge,
           loading && { opacity: 0.75 },
         ]}
-        onPress={handleLogin}
+        accessibilityRole="button" accessibilityLabel={loading ? "Signing in" : "Sign in"}
+              accessibilityState={{busy:loading, disabled:loading}}
+              onPress={handleLogin}
         disabled={loading}
       >
         {loading ? (
